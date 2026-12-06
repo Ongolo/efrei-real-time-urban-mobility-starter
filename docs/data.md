@@ -7,6 +7,21 @@
 | Dott GBFS Paris | `gbfs.json` → `free_bike_status` (`data.bikes`) | `bike_id`, `vehicle_type_id`, `lat`, `lon`, `current_fuel_percent`, `current_range_meters`, `is_disabled`, `is_reserved`, `last_reported` |
 | Open-Meteo | `/v1/forecast?current=…&timezone=Europe/Paris` | `temperature_2m`, `relative_humidity_2m`, `precipitation`, `wind_speed_10m`, `time` |
 
+### Structure réelle constatée (vérification du 06/12/2026)
+
+Les deux API ont été interrogées et le code `extract` + `transform` du projet a été exécuté sur leurs réponses, dans l'image `python:3.13-slim` :
+
+| Constat | Valeur observée | Conséquence |
+|---|---|---|
+| Version GBFS, TTL | 2.3, 300 s | collecte toutes les 120 s suffisante |
+| Véhicules dans `free_bike_status` | 5 225, tous les champs présents, aucun doublon, aucun hors emprise | rapport qualité : 0 rejet |
+| `current_fuel_percent` | fraction 0,09 → 1 | × 100 : batterie 9 → 100 %, moyenne 53,2 % |
+| `current_range_meters` | 2 400 → 77 330 m | autonomie 2,4 → 77,3 km, moyenne 39,0 km |
+| `last_reported` | epoch en secondes | converti en UTC |
+| `vehicle_type_id` | une seule valeur, `dott_bicycle` (vélo à assistance électrique, `vehicle_types`) | le filtre « type » n'a qu'une option tant que Dott ne publie pas d'autre type |
+| `is_disabled` / `is_reserved` | `false` pour 100 % des véhicules | Dott ne publie pas les véhicules désactivés/réservés dans son flux public (facultatif en GBFS) : le KPI « disponibles » est égal au total. La règle reste appliquée et testée, elle produira des valeurs différentes si le flux en contient |
+| Open-Meteo `current.time` | heure locale sans offset (`2026-12-07T00:15`, `timezone=Europe/Paris`) | convertie en `2026-12-06 23:15 UTC` |
+
 Les flux `station_information` / `station_status` de Dott décrivent des points virtuels : ils ne sont pas interprétés comme des stations physiques (cf. README du starter kit). `data/sample.json` est un jeu fictif qui n'est utilisé nulle part dans la solution.
 
 ## Collecte périodique et gestion des erreurs
