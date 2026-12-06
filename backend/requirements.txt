@@ -1,0 +1,8 @@
+# Dépendances d'exécution de l'API FastAPI (image mobility-backend)
+fastapi==0.165.2
+uvicorn[standard]==0.55.0
+pydantic==2.14.4
+SQLAlchemy==2.1.10
+psycopg2-binary==2.9.13
+cassandra-driver==3.30.1
+prometheus_client==0.26.0
