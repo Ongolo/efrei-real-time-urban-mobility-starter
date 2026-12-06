@@ -1,0 +1,64 @@
+# Règles d'alerte : identifier un pod indisponible, un nœud Cassandra injoignable
+# ou une dégradation des ressources (visibles dans Prometheus > Alerts et Grafana).
+groups:
+  - name: mobility
+    rules:
+      - alert: PodNotReady
+        expr: kube_pod_status_ready{namespace="mobility", condition="true"} == 0
+        for: 2m
+        labels: { severity: warning }
+        annotations:
+          summary: "Pod {{ $labels.pod }} non prêt depuis 2 minutes"
+
+      - alert: PodRestartingOften
+        expr: increase(kube_pod_container_status_restarts_total{namespace="mobility"}[15m]) > 3
+        labels: { severity: warning }
+        annotations:
+          summary: "Le conteneur {{ $labels.container }} ({{ $labels.pod }}) redémarre en boucle"
+
+      - alert: CassandraNodeNotReady
+        expr: kube_pod_status_ready{namespace="mobility", pod=~"cassandra-.*", condition="true"} == 0
+        for: 1m
+        labels: { severity: critical }
+        annotations:
+          summary: "Nœud Cassandra {{ $labels.pod }} absent de l'anneau (nodetool != UN)"
+
+      - alert: CassandraNodeUnreachableFromApp
+        expr: mobility_cassandra_node_up == 0
+        for: 1m
+        labels: { severity: critical }
+        annotations:
+          summary: "Le driver du pipeline ne joint plus le nœud Cassandra {{ $labels.host }}"
+
+      - alert: BackendDown
+        expr: sum(up{job="kubernetes-pods", app="backend"}) == 0 or absent(up{job="kubernetes-pods", app="backend"})
+        for: 1m
+        labels: { severity: critical }
+        annotations:
+          summary: "Aucune instance de l'API ne répond"
+
+      - alert: ApiHighErrorRate
+        expr: |
+          sum(rate(mobility_api_http_requests_total{status=~"5.."}[5m]))
+            / clamp_min(sum(rate(mobility_api_http_requests_total[5m])), 0.001) > 0.05
+        for: 5m
+        labels: { severity: warning }
+        annotations:
+          summary: "Plus de 5 % d'erreurs 5xx sur l'API"
+
+      - alert: IngestionStale
+        expr: time() - mobility_pipeline_last_success_timestamp_seconds > 600
+        for: 2m
+        labels: { severity: warning }
+        annotations:
+          summary: "Aucune ingestion réussie depuis plus de 10 minutes"
+
+      - alert: ContainerMemoryHigh
+        expr: |
+          max by (pod, container) (container_memory_working_set_bytes{namespace="mobility", container!=""})
+            / on (pod, container)
+          max by (pod, container) (kube_pod_container_resource_limits{namespace="mobility", resource="memory"}) > 0.9
+        for: 5m
+        labels: { severity: warning }
+        annotations:
+          summary: "{{ $labels.pod }}/{{ $labels.container }} utilise plus de 90 % de sa limite mémoire"

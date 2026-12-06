@@ -1,0 +1,62 @@
+# Pipeline ETL : une seule instance (stratégie Recreate) pour éviter les collectes en double.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: pipeline
+  labels: { app: pipeline }
+spec:
+  replicas: 1
+  revisionHistoryLimit: 10
+  strategy: { type: Recreate }
+  selector:
+    matchLabels: { app: pipeline }
+  template:
+    metadata:
+      labels: { app: pipeline }
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "9100"
+        prometheus.io/path: /metrics
+    spec:
+      restartPolicy: Always
+      securityContext: { runAsNonRoot: true, runAsUser: 10001 }
+      containers:
+        - name: pipeline
+          image: mobility-pipeline
+          imagePullPolicy: IfNotPresent
+          ports:
+            - { name: metrics, containerPort: 9100 }
+          envFrom:
+            - configMapRef: { name: mobility-config }
+          env:
+            - name: POSTGRES_USER
+              valueFrom: { secretKeyRef: { name: mobility-secrets, key: POSTGRES_USER } }
+            - name: POSTGRES_PASSWORD
+              valueFrom: { secretKeyRef: { name: mobility-secrets, key: POSTGRES_PASSWORD } }
+          readinessProbe:
+            httpGet: { path: /metrics, port: metrics }
+            initialDelaySeconds: 10
+            periodSeconds: 15
+          livenessProbe:
+            httpGet: { path: /metrics, port: metrics }
+            initialDelaySeconds: 30
+            periodSeconds: 30
+            failureThreshold: 3
+          resources:
+            requests: { cpu: 100m, memory: 256Mi }
+            limits: { cpu: "1", memory: 768Mi }
+          securityContext: { allowPrivilegeEscalation: false, readOnlyRootFilesystem: true }
+          volumeMounts:
+            - { name: tmp, mountPath: /tmp }
+      volumes:
+        - { name: tmp, emptyDir: {} }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: pipeline-metrics
+  labels: { app: pipeline }
+spec:
+  selector: { app: pipeline }
+  ports:
+    - { name: metrics, port: 9100, targetPort: metrics }

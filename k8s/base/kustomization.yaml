@@ -1,0 +1,47 @@
+# Point d'entrée Kustomize. Appliqué par scripts/deploy.sh via un overlay généré qui fixe
+# les images Docker Hub et leur tag (version/commit). Les fichiers de supervision sont
+# lus dans monitoring/ (source unique partagée avec docker compose), d'où l'option
+# --load-restrictor LoadRestrictionsNone utilisée par le script.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: mobility
+labels:
+  - pairs:
+      app.kubernetes.io/part-of: urban-mobility
+    includeSelectors: false
+resources:
+  - namespace.yaml
+  - config/configmap.yaml
+  - postgres/postgres.yaml
+  - cassandra/cassandra.yaml
+  - apps/backend.yaml
+  - apps/pipeline.yaml
+  - apps/frontend.yaml
+  - ingress.yaml
+  - monitoring/prometheus.yaml
+  - monitoring/kube-state-metrics.yaml
+  - monitoring/grafana.yaml
+configMapGenerator:
+  - name: prometheus-config
+    files:
+      - ../../monitoring/prometheus/prometheus.yml
+      - ../../monitoring/prometheus/alert-rules.yml
+  - name: grafana-datasources
+    files:
+      - ../../monitoring/grafana/provisioning/datasources/datasource.yml
+  - name: grafana-dashboard-provider
+    files:
+      - ../../monitoring/grafana/provisioning/dashboards/provider.yml
+  - name: grafana-dashboards
+    files:
+      - ../../monitoring/grafana/dashboards/mobility-ops.json
+images:
+  - name: mobility-backend
+    newName: docker.io/ongolo/mobility-backend
+    newTag: latest
+  - name: mobility-pipeline
+    newName: docker.io/ongolo/mobility-pipeline
+    newTag: latest
+  - name: mobility-frontend
+    newName: docker.io/ongolo/mobility-frontend
+    newTag: latest

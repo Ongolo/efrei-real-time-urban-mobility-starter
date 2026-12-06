@@ -1,0 +1,12 @@
+# Configuration Prometheus pour docker compose (profil monitoring).
+global:
+  scrape_interval: 15s
+scrape_configs:
+  - job_name: backend
+    static_configs:
+      - targets: ["backend:8000"]
+        labels: { app: backend }
+  - job_name: pipeline
+    static_configs:
+      - targets: ["pipeline:9100"]
+        labels: { app: pipeline }
