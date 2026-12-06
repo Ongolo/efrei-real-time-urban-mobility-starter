@@ -1,0 +1,12 @@
+# Fins de ligne : les scripts et fichiers exécutés sous Linux (VPS, Jenkins,
+# conteneurs) doivent rester en LF, même extraits sur un poste Windows
+# (core.autocrlf=true), sinon bash échoue sur « $'\r': command not found ».
+* text=auto
+*.sh text eol=lf
+Jenkinsfile text eol=lf
+Dockerfile text eol=lf
+*.yaml text eol=lf
+*.yml text eol=lf
+*.cql text eol=lf
+*.png binary
+*.pdf binary
