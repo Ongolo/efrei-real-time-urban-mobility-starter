@@ -1,5 +1,7 @@
-streamlit>=1.40,<2.0
-pandas>=2.2,<3.0
-plotly>=5.24,<7.0
-folium>=0.19,<1.0
-streamlit-folium>=0.24,<1.0
+# Dépendances d'exécution du dashboard Streamlit (image mobility-frontend)
+streamlit==1.68.0
+pandas==3.1.2
+plotly==7.2.0
+folium==1.0.0
+streamlit-folium==0.28.1
+requests==2.34.2
