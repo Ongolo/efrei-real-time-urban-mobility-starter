@@ -1,3 +1,7 @@
-requests>=2.32,<3.0
-python-dotenv>=1.0,<2.0
-pytest>=8.0,<9.0
+# Environnement de développement et de CI : tous les composants + outils de test.
+-r data_pipeline/requirements.txt
+-r backend/requirements.txt
+-r frontend/requirements-python.txt
+pytest==9.2.0
+pytest-cov==7.1.0
+httpx==0.29.0

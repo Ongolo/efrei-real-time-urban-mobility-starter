@@ -1,0 +1,20 @@
+[run]
+# Chemins relatifs : le rapport produit dans le conteneur de CI est lisible par SonarQube.
+relative_files = True
+branch = True
+source =
+    data_pipeline
+    backend
+    frontend
+    mobility_core
+    starter
+omit =
+    tests/*
+
+[report]
+show_missing = True
+skip_empty = True
+fail_under = 80
+exclude_lines =
+    pragma: no cover
+    if __name__ == .__main__.:

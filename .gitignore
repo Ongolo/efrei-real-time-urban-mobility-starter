@@ -23,3 +23,14 @@ Thumbs.db
 *.log
 output/
 snapshots/
+
+# Rapports de tests / qualité (générés par la CI)
+coverage.xml
+reports/
+.scannerwork/
+.pip-cache/
+
+# Kubernetes : overlays générés au déploiement, secrets réels
+k8s/overlays/generated-*/
+*.secret.yaml
+kubeconfig*
