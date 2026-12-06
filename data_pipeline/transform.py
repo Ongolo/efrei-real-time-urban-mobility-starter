@@ -186,7 +186,7 @@ def transform_vehicles(
     df = df.drop_duplicates(subset="bike_id", keep="first")
     report.duplicates = before - len(df)
 
-    coords_ok = [valid_coordinates(lat, lon) for lat, lon in zip(df["lat"], df["lon"])]
+    coords_ok = [valid_coordinates(lat, lon) for lat, lon in zip(df["lat"], df["lon"], strict=True)]
     report.invalid_coordinates = len(df) - sum(coords_ok)
     df = df[coords_ok]
 
@@ -260,9 +260,7 @@ def dataframe_to_records(df: pd.DataFrame) -> list[dict[str, Any]]:
     for row in df.to_dict(orient="records"):
         clean = {}
         for key, value in row.items():
-            if isinstance(value, float) and math.isnan(value):
-                clean[key] = None
-            elif value is pd.NaT:
+            if value is pd.NaT or (isinstance(value, float) and math.isnan(value)):
                 clean[key] = None
             elif isinstance(value, pd.Timestamp):
                 clean[key] = value.to_pydatetime()

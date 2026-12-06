@@ -192,10 +192,10 @@ class FakeSession:
 
 def test_cassandra_reader():
     session = FakeSession()
-    reader = dependencies.CassandraReader(session, "mobility")
+    reader = dependencies.CassandraReader(session)
     rows = reader.vehicle_history("b1", "2026-01-01", 10)
     assert len(rows) == 2
-    assert "mobility.vehicle_history_by_day" in session.queries[0][0]
+    assert "FROM vehicle_history_by_day" in session.queries[0][0]
     reader.ping()
     assert "system.local" in session.queries[1][0]
 

@@ -22,19 +22,24 @@ def get_connection() -> Iterator[Connection]:
         yield conn
 
 
-class CassandraReader:
-    """Lecture de l'historique détaillé d'un véhicule dans Cassandra."""
+HISTORY_QUERY = (
+    "SELECT snapshot_ts, lat, lon, battery_pct, range_km, status FROM vehicle_history_by_day "
+    "WHERE bike_id = %s AND snapshot_date = %s LIMIT %s"
+)
 
-    def __init__(self, session: Any, keyspace: str) -> None:
+
+class CassandraReader:
+    """Lecture de l'historique détaillé d'un véhicule dans Cassandra.
+
+    La session est ouverte directement sur le keyspace (``cluster.connect(keyspace)``) :
+    les requêtes sont donc des chaînes constantes paramétrées.
+    """
+
+    def __init__(self, session: Any) -> None:
         self.session = session
-        self.keyspace = keyspace
 
     def vehicle_history(self, bike_id: str, day: Any, limit: int) -> list[dict[str, Any]]:
-        query = (
-            f"SELECT snapshot_ts, lat, lon, battery_pct, range_km, status "  # noqa: S608 - keyspace issu de la config
-            f"FROM {self.keyspace}.vehicle_history_by_day WHERE bike_id = %s AND snapshot_date = %s LIMIT %s"
-        )
-        rows = self.session.execute(query, (bike_id, day, limit))
+        rows = self.session.execute(HISTORY_QUERY, (bike_id, day, limit))
         return [row._asdict() if hasattr(row, "_asdict") else dict(row) for row in rows]
 
     def ping(self) -> None:
@@ -69,7 +74,7 @@ def get_cassandra() -> CassandraReader | None:  # pragma: no cover - nécessite 
             protocol_version=5,
             connect_timeout=5,
         )
-        _cassandra_reader = CassandraReader(cluster.connect(), env_str("CASSANDRA_KEYSPACE", "mobility"))
+        _cassandra_reader = CassandraReader(cluster.connect(env_str("CASSANDRA_KEYSPACE", "mobility")))
     except Exception as exc:  # noqa: BLE001
         logger.warning("Cassandra injoignable : %s", exc)
         return None
