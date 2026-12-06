@@ -1,0 +1,11 @@
+workflow-aggregator
+git
+github
+docker-workflow
+sonar
+ssh-agent
+junit
+timestamper
+credentials-binding
+pipeline-stage-view
+ws-cleanup

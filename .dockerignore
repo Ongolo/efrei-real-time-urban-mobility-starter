@@ -1,0 +1,26 @@
+# Contexte de build minimal : seul le code nécessaire aux images est envoyé.
+.git
+.gitignore
+.venv
+venv
+**/__pycache__
+**/*.pyc
+.pytest_cache
+.coverage
+coverage.xml
+reports
+.scannerwork
+.pip-cache
+.env
+.env.*
+tests
+docs
+k8s
+ci
+monitoring
+scripts
+data
+*.md
+Jenkinsfile
+docker-compose*.yml
+sonar-project.properties

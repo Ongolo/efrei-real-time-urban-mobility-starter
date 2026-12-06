@@ -34,3 +34,4 @@ reports/
 k8s/overlays/generated-*/
 *.secret.yaml
 kubeconfig*
+ci/.env

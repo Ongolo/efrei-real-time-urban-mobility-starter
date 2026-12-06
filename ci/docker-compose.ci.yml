@@ -1,0 +1,44 @@
+# Jenkins + SonarQube auto-hébergés (si non fournis par l'école).
+#   export DOCKER_GID=$(getent group docker | cut -d: -f3)
+#   sudo sysctl -w vm.max_map_count=524288      # requis par SonarQube (Elasticsearch)
+#   echo "SONAR_DB_PASSWORD=<mot de passe>" > ci/.env   # fichier non versionné
+#   docker compose -f ci/docker-compose.ci.yml --env-file ci/.env up -d --build
+# Jenkins : http://<hôte>:8080   SonarQube : http://<hôte>:9000 (admin/admin à changer au 1er login)
+services:
+  jenkins:
+    build: ./jenkins
+    restart: unless-stopped
+    group_add: ["${DOCKER_GID:?export DOCKER_GID}"]
+    ports: ["8080:8080", "50000:50000"]
+    volumes:
+      - jenkins-home:/var/jenkins_home
+      - /var/run/docker.sock:/var/run/docker.sock
+
+  sonarqube:
+    image: sonarqube:10.6-community
+    restart: unless-stopped
+    depends_on: [sonar-db]
+    environment:
+      SONAR_JDBC_URL: jdbc:postgresql://sonar-db:5432/sonar
+      SONAR_JDBC_USERNAME: sonar
+      SONAR_JDBC_PASSWORD: ${SONAR_DB_PASSWORD:?Définir SONAR_DB_PASSWORD}
+    ports: ["9000:9000"]
+    volumes:
+      - sonar-data:/opt/sonarqube/data
+      - sonar-extensions:/opt/sonarqube/extensions
+
+  sonar-db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: sonar
+      POSTGRES_USER: sonar
+      POSTGRES_PASSWORD: ${SONAR_DB_PASSWORD:?Définir SONAR_DB_PASSWORD}
+    volumes:
+      - sonar-db:/var/lib/postgresql/data
+
+volumes:
+  jenkins-home:
+  sonar-data:
+  sonar-extensions:
+  sonar-db:
