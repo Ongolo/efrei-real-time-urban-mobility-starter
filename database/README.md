@@ -1,9 +1,6 @@
 # Stockage des données
 
-Deux technologies sont attendues dans le projet :
-- PostgreSQL : données courantes, référentiels et/ou données relationnelles ;
-- Cassandra : historisation des snapshots et requêtes temporelles adaptées au modèle NoSQL.
+- PostgreSQL : schéma SQLAlchemy dans `mobility_core/db_schema.py` (créé au démarrage du pipeline).
+- Cassandra : `database/cassandra/schema.cql` (keyspace `mobility`, RF=3, tables et clés de partition/clustering expliquées en commentaires).
 
-Vous devez proposer les schémas, expliquer les clés de partition/clustering Cassandra et documenter le mécanisme d'alimentation des deux bases.
-
-Il ne s'agit pas d'une réplication native PostgreSQL-Cassandra : la synchronisation doit être gérée explicitement par le pipeline ou par un mécanisme applicatif.
+Rôles, stratégie d'alimentation et modèle de données : [docs/data.md](../docs/data.md) ; réplication et tests de cohérence : [docs/cassandra.md](../docs/cassandra.md).

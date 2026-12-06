@@ -33,7 +33,6 @@ pipeline {
     }
 
     environment {
-        PYTHON_IMAGE = 'python:3.13-slim'
         IMAGES = 'mobility-backend mobility-pipeline mobility-frontend'
         K8S_NAMESPACE = 'mobility'
         REMOTE_DIR = 'mobility-deploy'
@@ -55,7 +54,7 @@ pipeline {
         }
 
         stage('Préparation') {
-            agent { docker { image "${PYTHON_IMAGE}"; reuseNode true } }
+            agent { docker { image 'python:3.13-slim'; reuseNode true } }
             environment { HOME = "${WORKSPACE}"; PIP_CACHE_DIR = "${WORKSPACE}/.pip-cache" }
             steps {
                 sh '''
@@ -69,7 +68,7 @@ pipeline {
         }
 
         stage('Tests') {
-            agent { docker { image "${PYTHON_IMAGE}"; reuseNode true } }
+            agent { docker { image 'python:3.13-slim'; reuseNode true } }
             environment { HOME = "${WORKSPACE}" }
             steps {
                 sh '''
