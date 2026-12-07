@@ -35,13 +35,6 @@ configMapGenerator:
   - name: grafana-dashboards
     files:
       - ../../monitoring/grafana/dashboards/mobility-ops.json
-images:
-  - name: mobility-backend
-    newName: docker.io/yannickongolo/mobility-backend
-    newTag: latest
-  - name: mobility-pipeline
-    newName: docker.io/yannickongolo/mobility-pipeline
-    newTag: latest
-  - name: mobility-frontend
-    newName: docker.io/yannickongolo/mobility-frontend
-    newTag: latest
+# Pas de bloc « images » ici : s'il renommait les images, l'overlay généré par
+# scripts/deploy.sh (qui cible les noms d'origine mobility-*) ne s'appliquerait plus
+# et les pods tireraient :latest. Nom complet + tag sont fixés uniquement par l'overlay.
