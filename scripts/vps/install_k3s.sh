@@ -26,7 +26,9 @@ if [ -n "${DEPLOY_PUBKEY:-}" ]; then
   chmod 600 "/home/$DEPLOY_USER/.ssh/authorized_keys"
 fi
 install -m 600 -o "$DEPLOY_USER" -g "$DEPLOY_USER" /etc/rancher/k3s/k3s.yaml "/home/$DEPLOY_USER/.kube/config"
-grep -q KUBECONFIG "/home/$DEPLOY_USER/.bashrc" || echo 'export KUBECONFIG=$HOME/.kube/config' >> "/home/$DEPLOY_USER/.bashrc"
+# En tête du .bashrc : celui d'Ubuntu s'arrête tôt en mode non interactif (ssh deploy@vps "cmd",
+# utilisé par Jenkins), un export ajouté en fin de fichier ne serait jamais lu.
+grep -q KUBECONFIG "/home/$DEPLOY_USER/.bashrc" || sed -i '1i export KUBECONFIG=$HOME/.kube/config' "/home/$DEPLOY_USER/.bashrc"
 
 # 3. Pare-feu : SSH + HTTP(S) uniquement. L'API Kubernetes (6443) n'est pas exposée.
 ufw allow OpenSSH
