@@ -100,15 +100,27 @@ class CassandraLoader:
         return len(records)
 
     def update_node_metrics(self) -> dict[str, bool]:
-        """Publie l'état des nœuds connus du driver (gauge Prometheus)."""
-        states = {}
+        """Publie l'état des nœuds connus du driver (gauge Prometheus).
+
+        Sous Kubernetes, un pod Cassandra redémarré garde son identité (host_id) mais
+        change d'IP : le driver peut conserver l'ancienne adresse, marquée « down ».
+        On ne retient donc qu'une entrée par host_id (de préférence joignable) et on
+        vide la jauge à chaque mise à jour, sinon l'alerte resterait active à tort.
+        """
+        states: dict[str, bool] = {}
         cluster = getattr(self.session, "cluster", None)
         if cluster is None:
             return states
+        by_node: dict[str, tuple[str, bool]] = {}
         for host in cluster.metadata.all_hosts():
-            up = bool(host.is_up)
-            states[str(host.address)] = up
-            metrics.CASSANDRA_NODE_UP.labels(host=str(host.address)).set(1 if up else 0)
+            address, up = str(host.address), bool(host.is_up)
+            key = str(getattr(host, "host_id", None) or address)
+            if key not in by_node or (up and not by_node[key][1]):
+                by_node[key] = (address, up)
+        metrics.CASSANDRA_NODE_UP.clear()
+        for address, up in by_node.values():
+            states[address] = up
+            metrics.CASSANDRA_NODE_UP.labels(host=address).set(1 if up else 0)
         return states
 
 

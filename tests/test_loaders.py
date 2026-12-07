@@ -110,3 +110,16 @@ def test_update_node_metrics():
     states = lc.CassandraLoader(FakeSession(hosts), "mobility").update_node_metrics()
     assert states == {"10.0.0.1": True, "10.0.0.2": False}
     assert lc.CassandraLoader(SimpleNamespace(), "mobility").update_node_metrics() == {}
+
+
+def test_update_node_metrics_ignores_stale_ip_of_restarted_node():
+    # cassandra-2 redémarré : même host_id, nouvelle IP ; l'ancienne IP reste « down » dans le driver.
+    hosts = [
+        SimpleNamespace(address="10.42.0.26", is_up=False, host_id="id-2"),
+        SimpleNamespace(address="10.42.0.34", is_up=True, host_id="id-2"),
+        SimpleNamespace(address="10.42.0.19", is_up=True, host_id="id-0"),
+    ]
+    states = lc.CassandraLoader(FakeSession(hosts), "mobility").update_node_metrics()
+    assert states == {"10.42.0.34": True, "10.42.0.19": True}
+    published = {s.labels["host"] for m in lc.metrics.CASSANDRA_NODE_UP.collect() for s in m.samples}
+    assert published == {"10.42.0.34", "10.42.0.19"}
