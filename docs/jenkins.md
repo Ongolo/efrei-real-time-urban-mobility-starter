@@ -61,3 +61,11 @@ L'image `ci/jenkins/Dockerfile` ajoute la CLI Docker et installe les plugins de 
 | Vérification | `kubectl get deploy,sts,pods,svc,pvc,endpoints,ingress`, `nodetool status`, `GET /api/health` doit renvoyer `version = <tag>`, dashboard HTTP 200 | version différente ou service injoignable |
 
 Les images locales sont supprimées et `docker logout` est exécuté à la fin de chaque build (bloc `post`).
+
+## 5. Mise en place réelle (07/12/2026)
+
+- Jenkins et SonarQube tournent **sur le VPS** (`docker compose -f ci/docker-compose.ci.yml`) : le poste de travail (8 Go de RAM) ne suffisait pas. Ils n'écoutent que sur `127.0.0.1` (Docker contourne `ufw` pour les ports publiés) ; accès par tunnel : `ssh -N -L 8080:localhost:8080 -L 9000:localhost:9000 <admin>@<IP_VPS>`.
+- Jenkins n'étant pas joignable depuis Internet, le webhook GitHub n'est pas utilisé : le déclencheur est `pollSCM('H/5 * * * *')`.
+- Job `urban-mobility` (branche `dev`) : build **#2 `2-c6078b54`** réussi de bout en bout — 124 tests, couverture 98,83 %, Quality Gate `EFREI-CICD` Passed, 3 images poussées, déploiement K3s, `/api/health` → `version: 2-c6078b54`.
+- Job `urban-mobility-test-qg` (branche `test-quality-gate`, jamais fusionnée) : copie non testée de `transform.py` → duplication > 3 % et couverture du nouveau code < 80 % → **pipeline arrêté à l'étape Quality Gate**, aucune image publiée.
+- Rollback testé : `./scripts/rollback.sh` (retour à `0-129034ba`, vérifié par `/api/health`), puis `./scripts/rollback.sh 2-c6078b54`.

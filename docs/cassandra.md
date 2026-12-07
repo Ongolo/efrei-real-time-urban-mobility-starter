@@ -73,7 +73,7 @@ Exécution réelle du 07/12/2026 à 19:25 UTC sur le VPS (K3s, StatefulSet `cass
 | 4 | `--replicas=1` puis écritures/lectures | ONE : OK ; QUORUM, ALL : échec | UN=1 DN=2 | `Cannot achieve consistency level QUORUM … required_replicas: 2, alive_replicas: 1` | limite de RF=3 : avec un seul réplica, seul ONE fonctionne ; le pipeline (LOCAL_QUORUM) passerait en `partial` |
 | 5 | hinted handoff désactivé ; `v1` écrit en ALL, `v2` écrit en ONE avec cassandra-2 arrêté ; isolation de cassandra-2 (`nodetool disablegossip` sur 0 et 1) puis lectures | ONE, QUORUM, ALL | UN=1 puis UN=3 | lecture ONE sur cassandra-2 isolé : **`v1` (valeur périmée)** ; QUORUM isolé : échec ; après `enablegossip`, QUORUM puis ALL : **`v2`** ; écriture puis lecture QUORUM : `w1` | cohérence à terme visible avec R+W ≤ RF ; QUORUM renvoie la valeur la plus récente et répare la réplique (read repair) ; R+W > RF garantit de lire la dernière écriture |
 
-## Interprétation (à confronter à vos résultats)
+## Interprétation
 
 1. **Cluster sain** : tous les niveaux réussissent, car 3 réplicas répondent. ALL a la latence la plus élevée (on attend le plus lent des trois).
 2. **Un nœud absent** : ONE et QUORUM restent disponibles (≥ 2 réplicas vivants). ALL échoue immédiatement avec `Unavailable` : le coordinateur sait, grâce au gossip, qu'il ne peut pas réunir 3 réplicas, et refuse la requête sans rien écrire. Pendant la panne, les coordinateurs stockent des *hints* pour le nœud absent. Le pipeline (LOCAL_QUORUM) continue d'historiser sans interruption.
