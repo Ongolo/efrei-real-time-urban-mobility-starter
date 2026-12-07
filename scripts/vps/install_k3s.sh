@@ -9,6 +9,12 @@ apt-get update && apt-get install -y curl ufw
 
 # 1. K3s : Kubernetes certifié CNCF avec Traefik (Ingress) et local-path (StorageClass) intégrés.
 curl -sfL https://get.k3s.io | INSTALL_K3S_EXEC="--write-kubeconfig-mode 600" sh -
+# Juste après le démarrage, le nœud n'est pas encore enregistré : « kubectl wait » échouerait
+# avec « no matching resources found ». On attend qu'il apparaisse (2 min max).
+for _ in $(seq 1 60); do
+  kubectl get node -o name 2>/dev/null | grep -q . && break
+  sleep 2
+done
 kubectl wait --for=condition=Ready node --all --timeout=180s
 
 # 2. Utilisateur de déploiement utilisé par Jenkins (clé SSH, kubeconfig personnel, pas de sudo).
