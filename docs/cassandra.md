@@ -62,15 +62,16 @@ Méthodes de panne : `kubectl scale statefulset cassandra --replicas=2|1` arrêt
 
 ## Résultats obtenus
 
-> **À compléter avec votre exécution réelle sur le VPS**, en collant le tableau `summary-<date>.md` produit par le script et des extraits du journal (`nodetool status` avant/après chaque panne). Le cahier des charges exige des tests réellement exécutés et commentés.
+Exécution réelle du 07/12/2026 à 19:25 UTC sur le VPS (K3s, StatefulSet `cassandra` 3/3, image `cassandra:4.1`) : `./scripts/cassandra/consistency_tests.sh all`. Journal complet et tableau brut : [`docs/preuves/cassandra/`](preuves/cassandra/). **35 opérations, 35 conformes au résultat attendu.**
 
 | Scénario | Commande | CL | État des nœuds | Résultat obtenu | Interprétation |
 |---|---|---|---|---|---|
-| 1 | | | | | |
-| 2 | | | | | |
-| 3 | | | | | |
-| 4 | | | | | |
-| 5 | | | | | |
+| 0 | `nodetool status mobility`, `getendpoints mobility consistency_checks s0-…` | – | UN=3 | keyspace `{'class': 'NetworkTopologyStrategy', 'dc1': '3'}`, 3 nœuds `UN` à 100 % « Owns (effective) », une seule version de schéma, la clé est sur 3 adresses | RF=3 : chaque donnée est sur les 3 nœuds |
+| 1 | écritures puis lectures croisées (coordinateurs cassandra-0 / cassandra-1) | ONE, QUORUM, ALL | UN=3 DN=0 | 12/12 OK | cluster sain : tous les niveaux disponibles |
+| 2 | `kubectl scale sts cassandra --replicas=2` puis écritures/lectures | ONE, QUORUM : OK ; ALL : échec | UN=2 DN=1 | ALL refusé : `Unavailable … Cannot achieve consistency level ALL … required_replicas: 3, alive_replicas: 2` | ONE et QUORUM restent disponibles (2 réplicas ≥ 2) ; ALL échoue sans rien écrire |
+| 3 | `--replicas=3`, `nodetool listpendinghints`, `nodetool repair -full`, relecture | ALL | UN=3 DN=0 | cassandra-2 revient avec le même nom, le même PVC et le même Host ID (`e7970f45…`) ; plus aucun hint en attente ; `Repair completed successfully` ; lectures ALL des clés écrites pendant la panne : OK | le nœud est réintégré et à jour (hinted handoff puis repair) |
+| 4 | `--replicas=1` puis écritures/lectures | ONE : OK ; QUORUM, ALL : échec | UN=1 DN=2 | `Cannot achieve consistency level QUORUM … required_replicas: 2, alive_replicas: 1` | limite de RF=3 : avec un seul réplica, seul ONE fonctionne ; le pipeline (LOCAL_QUORUM) passerait en `partial` |
+| 5 | hinted handoff désactivé ; `v1` écrit en ALL, `v2` écrit en ONE avec cassandra-2 arrêté ; isolation de cassandra-2 (`nodetool disablegossip` sur 0 et 1) puis lectures | ONE, QUORUM, ALL | UN=1 puis UN=3 | lecture ONE sur cassandra-2 isolé : **`v1` (valeur périmée)** ; QUORUM isolé : échec ; après `enablegossip`, QUORUM puis ALL : **`v2`** ; écriture puis lecture QUORUM : `w1` | cohérence à terme visible avec R+W ≤ RF ; QUORUM renvoie la valeur la plus récente et répare la réplique (read repair) ; R+W > RF garantit de lire la dernière écriture |
 
 ## Interprétation (à confronter à vos résultats)
 
