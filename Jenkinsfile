@@ -14,9 +14,9 @@ pipeline {
 
     parameters {
         string(name: 'DOCKERHUB_NAMESPACE', defaultValue: 'yannickongolo', description: 'Compte Docker Hub qui reçoit les images')
-        string(name: 'VPS_HOST', defaultValue: 'CHANGE_ME_VPS_IP', description: 'Adresse IP ou nom DNS du VPS (cluster K3s)')
+        string(name: 'VPS_HOST', defaultValue: '158.158.54.156', description: 'Adresse IP ou nom DNS du VPS (cluster K3s)')
         string(name: 'VPS_USER', defaultValue: 'deploy', description: 'Utilisateur SSH du VPS (kubectl configuré)')
-        string(name: 'APP_URL', defaultValue: 'http://CHANGE_ME_VPS_IP', description: 'URL publique (Ingress) pour la vérification')
+        string(name: 'APP_URL', defaultValue: 'http://158.158.54.156', description: 'URL publique (Ingress) pour la vérification')
         booleanParam(name: 'DEPLOY', defaultValue: true, description: 'Déployer sur le cluster après publication')
     }
 
