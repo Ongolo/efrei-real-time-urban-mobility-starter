@@ -8,7 +8,7 @@ Toutes les preuves proviennent de l'environnement réel du 07/12/2026 : VPS Azur
 | 01b | [`01b-dashboard-filtre-batterie-20.png`](01b-dashboard-filtre-batterie-20.png) | filtre « Uniquement batterie < 20 % » activé (547 véhicules critiques) |
 | 02 | [`02-api-docs.png`](02-api-docs.png) | Swagger `/docs` de l'API FastAPI |
 | 03 | [`03-api-health.png`](03-api-health.png) | `/api/health` : version = tag déployé, PostgreSQL et Cassandra `ok` |
-| 04–06 | [`jenkins/`](jenkins/) | journaux complets des builds `urban-mobility` #2 et #3 (succès de bout en bout : tests, SonarQube, Quality Gate OK, push, déploiement, vérification) |
+| 04–06 | [`jenkins/`](jenkins/) | journaux complets des builds `urban-mobility` #2, #3 et #6 (succès de bout en bout : tests, SonarQube, Quality Gate OK, push, déploiement, vérification) |
 | 07 | [`07-jenkins-quality-gate-failed.png`](07-jenkins-quality-gate-failed.png) · [`jenkins/jenkins-test-qg-build-1-echec-quality-gate.log`](jenkins/jenkins-test-qg-build-1-echec-quality-gate.log) | branche `test-quality-gate` : pipeline arrêté au Quality Gate |
 | 09 | [`dockerhub-tags.md`](dockerhub-tags.md) | tags publiés sur Docker Hub pour les 3 images (relevé via l'API Docker Hub) |
 | 10–12 | [`cluster-k3s-etat.md`](cluster-k3s-etat.md) | `kubectl get deploy,sts,pods,svc,pvc,ingress`, `nodetool status` (3 UN), keyspace RF=3, historique de rollback, `/api/health` |
