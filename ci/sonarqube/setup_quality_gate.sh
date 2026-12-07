@@ -9,7 +9,8 @@ set -euo pipefail
 GATE_NAME="${GATE_NAME:-EFREI-CICD}"
 PROJECT_KEY="${PROJECT_KEY:-efrei-real-time-urban-mobility}"
 
-api() { curl -fsS -u "${SONAR_ADMIN_TOKEN}:" "$@"; }
+# --fail-with-body : en cas de refus (4xx), SonarQube explique la raison dans le corps de la réponse.
+api() { curl -sS --fail-with-body -u "${SONAR_ADMIN_TOKEN}:" "$@"; }
 
 if api "${SONAR_HOST_URL}/api/qualitygates/show?name=${GATE_NAME}" >/dev/null 2>&1; then
   echo "Quality Gate ${GATE_NAME} existant : suppression des conditions pour le reconfigurer."

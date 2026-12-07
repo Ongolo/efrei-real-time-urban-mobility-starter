@@ -9,7 +9,7 @@ services:
     build: ./jenkins
     restart: unless-stopped
     group_add: ["${DOCKER_GID:?export DOCKER_GID}"]
-    ports: ["8080:8080", "50000:50000"]
+    ports: ["127.0.0.1:8080:8080"]   # accès par tunnel SSH (Docker contourne ufw pour les ports publiés)
     volumes:
       - jenkins-home:/var/jenkins_home
       - /var/run/docker.sock:/var/run/docker.sock
@@ -22,7 +22,7 @@ services:
       SONAR_JDBC_URL: jdbc:postgresql://sonar-db:5432/sonar
       SONAR_JDBC_USERNAME: sonar
       SONAR_JDBC_PASSWORD: ${SONAR_DB_PASSWORD:?Définir SONAR_DB_PASSWORD}
-    ports: ["9000:9000"]
+    ports: ["127.0.0.1:9000:9000"]
     volumes:
       - sonar-data:/opt/sonarqube/data
       - sonar-extensions:/opt/sonarqube/extensions
