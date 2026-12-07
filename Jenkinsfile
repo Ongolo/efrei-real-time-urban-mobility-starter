@@ -13,7 +13,7 @@ pipeline {
     agent any
 
     parameters {
-        string(name: 'DOCKERHUB_NAMESPACE', defaultValue: 'ongolo', description: 'Compte Docker Hub qui reçoit les images')
+        string(name: 'DOCKERHUB_NAMESPACE', defaultValue: 'yannickongolo', description: 'Compte Docker Hub qui reçoit les images')
         string(name: 'VPS_HOST', defaultValue: 'CHANGE_ME_VPS_IP', description: 'Adresse IP ou nom DNS du VPS (cluster K3s)')
         string(name: 'VPS_USER', defaultValue: 'deploy', description: 'Utilisateur SSH du VPS (kubectl configuré)')
         string(name: 'APP_URL', defaultValue: 'http://CHANGE_ME_VPS_IP', description: 'URL publique (Ingress) pour la vérification')
