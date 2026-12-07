@@ -10,11 +10,14 @@ Plateforme de suivi de la flotte de véhicules Dott en libre-service à Paris : 
 
 | Élément | Lien |
 |---|---|
-| Dépôt (fork personnel, branche `dev`) | `https://github.com/<VOTRE_UTILISATEUR>/efrei-real-time-urban-mobility-starter` |
-| Images Docker Hub | `https://hub.docker.com/r/<compte>/mobility-backend` · `…/mobility-pipeline` · `…/mobility-frontend` |
-| Dashboard | `http://<IP_VPS>/` |
-| API (Swagger) | `http://<IP_VPS>/docs` · santé : `http://<IP_VPS>/api/health` |
-| Grafana | `http://<IP_VPS>/grafana` |
+| Dépôt (fork personnel, branche `dev`) | https://github.com/Ongolo/efrei-real-time-urban-mobility-starter/tree/dev |
+| Images Docker Hub | https://hub.docker.com/r/yannickongolo/mobility-backend · https://hub.docker.com/r/yannickongolo/mobility-pipeline · https://hub.docker.com/r/yannickongolo/mobility-frontend |
+| Dashboard | http://158.158.54.156/ |
+| API (Swagger) | http://158.158.54.156/docs · santé : http://158.158.54.156/api/health |
+| Grafana | http://158.158.54.156/grafana |
+| Preuves (captures, résultats Cassandra) | [`docs/preuves/`](docs/preuves/) |
+
+> VPS Azure (Spain Central, Standard_D4s_v4, Ubuntu 24.04, K3s). La VM est arrêtée en dehors des démonstrations pour économiser le crédit étudiant : les URL ne répondent que lorsqu'elle est démarrée.
 
 ## Architecture
 
